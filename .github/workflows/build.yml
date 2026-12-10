@@ -44,7 +44,7 @@ jobs:
           ./toolchain.sh 1 2 3 4 5 6 7 8
           rm -rf /tmp/ps3toolchain
 
-            - name: Build PKG
+      - name: Build PKG
         run: |
           echo "PS3DEV=$PS3DEV"
           echo "PSL1GHT=$PSL1GHT"
@@ -61,3 +61,15 @@ jobs:
           make PSL1GHT="$PSL1GHT"
           make PSL1GHT="$PSL1GHT" pkg || true
           find . -maxdepth 4 -type f \( -name "*.pkg" -o -name "*.self" -o -name "*.sprx" -o -name "*.elf" \)
+
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PS3_Discord_Build
+          if-no-files-found: warn
+          path: |
+            *.pkg
+            **/*.pkg
+            *.self
+            **/*.self
+            build/*
