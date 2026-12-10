@@ -19,15 +19,18 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git wget curl python3 texinfo \
-            libtool libgmp-dev libmpfr-dev libmpc-dev pkg-config autoconf automake \
-            bison flex libssl-dev libelf-dev zlib1g-dev
+          sudo apt-get install -y build-essential git wget curl python3 texinfo libtool libgmp-dev libmpfr-dev libmpc-dev pkg-config autoconf automake bison flex libssl-dev libelf-dev zlib1g-dev
 
       - name: Setup PSL1GHT environment
         run: |
+          sudo mkdir -p /usr/local/ps3dev
+          sudo chown -R "$USER:$USER" /usr/local/ps3dev
           git clone https://github.com/ps3dev/ps3toolchain /tmp/ps3toolchain
           cd /tmp/ps3toolchain
-          sudo -E ./toolchain.sh
+          export PS3DEV=/usr/local/ps3dev
+          export PSL1GHT=/usr/local/ps3dev/psl1ght
+          export PATH="$PATH:/usr/local/ps3dev/bin:/usr/local/ps3dev/ppu/bin:/usr/local/ps3dev/psl1ght/bin"
+          ./toolchain.sh
 
       - name: Build PKG
         run: |
