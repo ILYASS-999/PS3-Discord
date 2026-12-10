@@ -46,20 +46,15 @@ jobs:
 
       - name: Build PKG
         run: |
-          echo "PS3DEV=$PS3DEV"
-          echo "PSL1GHT=$PSL1GHT"
-          ls -la /usr/local/ps3dev || true
-          if [ ! -f "$PSL1GHT/ppu_rules" ]; then
-            RULES_FILE=$(find / -name "ppu_rules" 2>/dev/null | head -n 1)
-            echo "Found ppu_rules at: $RULES_FILE"
-            if [ -n "$RULES_FILE" ]; then
-              export PSL1GHT=$(dirname "$RULES_FILE")
-              echo "Updated PSL1GHT to: $PSL1GHT"
-            fi
-          fi
-          ls -la "$PSL1GHT" || true
-          make PSL1GHT="$PSL1GHT"
-          make PSL1GHT="$PSL1GHT" pkg || true
+          echo "=== Makefile ==="
+          cat Makefile || true
+          echo "=== source & include ==="
+          ls -la source include pkg || true
+          echo "=== ppu_rules ==="
+          cat "$PSL1GHT/ppu_rules" || true
+          echo "=== Try make targets ==="
+          make -n || true
+          make pkg || make all || true
           find . -maxdepth 4 -type f \( -name "*.pkg" -o -name "*.self" -o -name "*.sprx" -o -name "*.elf" \)
 
       - name: Upload PKG artifact
