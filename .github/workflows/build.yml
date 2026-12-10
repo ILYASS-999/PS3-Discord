@@ -44,30 +44,20 @@ jobs:
           ./toolchain.sh 1 2 3 4 5 6 7 8
           rm -rf /tmp/ps3toolchain
 
-      - name: Build PKG
+            - name: Build PKG
         run: |
-          pwd
-          ls -la
-          MF_PATH=$(find . -maxdepth 3 -name "Makefile" | head -n 1)
-          if [ -n "$MF_PATH" ]; then
-            MF_DIR=$(dirname "$MF_PATH")
-            echo "Found Makefile in: $MF_DIR"
-            make -C "$MF_DIR"
-            make -C "$MF_DIR" pkg || true
-          else
-            echo "No Makefile found in repository!"
-            exit 1
+          echo "PS3DEV=$PS3DEV"
+          echo "PSL1GHT=$PSL1GHT"
+          ls -la /usr/local/ps3dev || true
+          if [ ! -f "$PSL1GHT/ppu_rules" ]; then
+            RULES_FILE=$(find / -name "ppu_rules" 2>/dev/null | head -n 1)
+            echo "Found ppu_rules at: $RULES_FILE"
+            if [ -n "$RULES_FILE" ]; then
+              export PSL1GHT=$(dirname "$RULES_FILE")
+              echo "Updated PSL1GHT to: $PSL1GHT"
+            fi
           fi
+          ls -la "$PSL1GHT" || true
+          make PSL1GHT="$PSL1GHT"
+          make PSL1GHT="$PSL1GHT" pkg || true
           find . -maxdepth 4 -type f \( -name "*.pkg" -o -name "*.self" -o -name "*.sprx" -o -name "*.elf" \)
-
-      - name: Upload PKG artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: PS3_Discord_Build
-          if-no-files-found: warn
-          path: |
-            *.pkg
-            **/*.pkg
-            *.self
-            **/*.self
-            build/*
