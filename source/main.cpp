@@ -24,7 +24,6 @@ static volatile int dialog_action = 0; // 0 = waiting, 1 = yes/send, 2 = next/ch
 static void dialogCallback(msgButton button, void *userdata) {
     switch (button) {
         case MSG_DIALOG_BTN_OK:
-        case MSG_DIALOG_BTN_YES:
             dialog_action = 1;
             break;
         case MSG_DIALOG_BTN_NO:
