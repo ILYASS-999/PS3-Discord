@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sysmodule/sysmodule.h>
+#include <sysutil/sysutil.h>
 #include <sysutil/msg.h>
 #include <io/pad.h>
 #include <net/net.h>
@@ -22,15 +23,15 @@ static volatile int dialog_action = 0; // 0 = waiting, 1 = yes/send, 2 = next/ch
 
 static void dialogCallback(msgButton button, void *userdata) {
     switch (button) {
-        case MSG_DIALOG_BUTTON_OK:
-        case MSG_DIALOG_BUTTON_YES:
+        case MSG_DIALOG_BTN_OK:
+        case MSG_DIALOG_BTN_YES:
             dialog_action = 1;
             break;
-        case MSG_DIALOG_BUTTON_NO:
+        case MSG_DIALOG_BTN_NO:
             dialog_action = 2;
             break;
-        case MSG_DIALOG_BUTTON_ESCAPE:
-        case MSG_DIALOG_BUTTON_NONE:
+        case MSG_DIALOG_BTN_ESCAPE:
+        case MSG_DIALOG_BTN_NONE:
         default:
             dialog_action = -1;
             break;
@@ -79,7 +80,6 @@ int main(int argc, char *argv[]) {
     int presetIndex = 0;
     int numPresets = sizeof(PRESET_GAMES) / sizeof(PRESET_GAMES[0]);
 
-    // مزامنة الفهرس الأولي إذا كان عنوان اللعبة محفوظاً مسبقاً
     for (int i = 0; i < numPresets; i++) {
         if (strcmp(cfg.game_title, PRESET_GAMES[i][0]) == 0) {
             presetIndex = i;
@@ -100,7 +100,6 @@ int main(int argc, char *argv[]) {
         int res = showChoiceDialog(prompt);
 
         if (res == 1) {
-            // إرسال الحالة إلى الهاتف
             cfg.connected = sendPresenceToRelay(&cfg);
             char statusBox[256];
             if (cfg.connected) {
@@ -114,13 +113,11 @@ int main(int argc, char *argv[]) {
             }
             showInfoDialog(statusBox);
         } else if (res == 2) {
-            // التبديل إلى اللعبة التالية وحفظها
             presetIndex = (presetIndex + 1) % numPresets;
             snprintf(cfg.game_title, sizeof(cfg.game_title), "%s", PRESET_GAMES[presetIndex][0]);
             snprintf(cfg.title_id, sizeof(cfg.title_id), "%s", PRESET_GAMES[presetIndex][1]);
             saveConfig(CONFIG_PATH, &cfg);
         } else {
-            // خروج نظيف عند الضغط على Circle/Escape أو إغلاق النافذة
             break;
         }
     }
