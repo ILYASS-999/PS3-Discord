@@ -2,7 +2,8 @@ TARGET		:= PS3_Discord
 BUILD		:= build
 SOURCES		:= source
 INCLUDES	:= include
-LIBS		:= -lnet -lio -lsysmodule -lm -lrsx -lgcm_sys -lsysutil -ldebug
+LIBS		:= -lnet -lio -lsysmodule -lm -lrsx -lgcm_sys -lsysutil
+
 
 TITLE		:= PS3 Discord RPC
 APPID		:= PS3DRPC01
